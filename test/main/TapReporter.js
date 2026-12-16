@@ -110,9 +110,7 @@ QUnit.module('TapReporter', function (hooks) {
     assert.strictEqual(last, expected);
   });
 
-  QUnit.test('output not ok for a failing test', function (assert) {
-    var expected = 'not ok 1 name';
-
+  QUnit.test('explain why a passing todo test failed', function (assert) {
     emitter.emit('testEnd', {
       name: 'name',
       suiteName: null,
@@ -120,9 +118,15 @@ QUnit.module('TapReporter', function (hooks) {
       status: 'failed',
       runtime: 0,
       errors: [],
-      assertions: []
+      assertions: [{ passed: true }]
     });
-    assert.strictEqual(last, expected);
+
+    assert.strictEqual(buffer, 'not ok 1 name\n'
+      + '  ---\n'
+      + '  message: This test was expected to fail but passed. Remove the todo marker.\n'
+      + '  severity: failed\n'
+      + '  ...\n'
+    );
   });
 
   QUnit.test('output all errors for a failing test', function (assert) {

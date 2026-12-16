@@ -1,3 +1,4 @@
+import { todoPassedMessage } from './messages.js';
 import diff from '../diff.js';
 import dump from '../dump.js';
 import { prioritySymbol } from '../events.js';
@@ -1014,6 +1015,11 @@ export default class HtmlReporter {
         DOM.toggleClass(assertList, 'qunit-collapsed');
       });
 
+      let time = document.createElement('span');
+      time.className = 'runtime';
+      time.textContent = details.runtime + ' ms';
+      testItem.insertBefore(time, assertList);
+
       if (details.todo) {
         // Add label both for status=todo (passing) and for status=failed on a todo test.
         DOM.addClass(testItem, 'todo');
@@ -1023,12 +1029,14 @@ export default class HtmlReporter {
         todoLabel.textContent = 'todo';
         testItem.insertBefore(todoLabel, testTitle);
         testItem.insertBefore(document.createTextNode(' '), testTitle);
-      }
 
-      let time = document.createElement('span');
-      time.className = 'runtime';
-      time.textContent = details.runtime + ' ms';
-      testItem.insertBefore(time, assertList);
+        if (!testPassed) {
+          const todoMessage = document.createElement('p');
+          todoMessage.className = 'qunit-todo-message';
+          todoMessage.textContent = todoPassedMessage;
+          testItem.insertBefore(todoMessage, assertList);
+        }
+      }
     }
 
     // Show the source of the test when showing assertions
