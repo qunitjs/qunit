@@ -187,6 +187,38 @@ QUnit.test.each('testresult-display [runEnd]', {
   );
 });
 
+QUnit.test.each('test-output [todo]', {
+  'passing assertion': true,
+  'failing assertion': false
+}, function (assert, passed) {
+  var element = document.createElement('div');
+  new QUnit.reporters.html(this.MockQUnit, {
+    element: element,
+    config: { urlConfig: [] }
+  });
+  this.MockQUnit.emit('runStart', { testCounts: { total: 1 } });
+  this.MockQUnit.emit('begin', { modules: [] });
+  this.MockQUnit.emit('testStart', { testId: '00A', name: 'A' });
+  this.MockQUnit.emit('log', { testId: '00A', result: passed, runtime: 1 });
+  this.MockQUnit.emit('testDone', {
+    testId: '00A',
+    name: 'A',
+    todo: true,
+    total: 1,
+    passed: passed ? 1 : 0,
+    failed: passed ? 0 : 1,
+    runtime: 1
+  });
+
+  var output = element.querySelector('#qunit-test-output-00A');
+  var message = output.querySelector('.qunit-todo-message');
+  assert.strictEqual(output.querySelectorAll('.qunit-assert-list li').length, 1, 'no extra assertion');
+  assert.strictEqual(
+    message && message.textContent,
+    passed ? 'This test was expected to fail but passed. Remove the todo marker.' : null
+  );
+});
+
 QUnit.test('test-output [trace]', function (assert) {
   var element = document.createElement('div');
   new QUnit.reporters.html(this.MockQUnit, {
