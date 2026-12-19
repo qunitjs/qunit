@@ -11,11 +11,8 @@ const { findReporter } = require('./find-reporter');
 const DEBOUNCE_WATCH_LENGTH = 60;
 const DEBOUNCE_RESTART_LENGTH = 200 - DEBOUNCE_WATCH_LENGTH;
 
-const changedPendingPurge = [];
-
 let QUnit;
 let running = false;
-let restartDebounceTimer;
 
 function onUnhandledRejection (reason, _promise) {
   if (!QUnit.config.ignoreUnhandledRejections) {
@@ -58,7 +55,6 @@ async function run (args, options) {
     globalThis.qunit_config_reporters_tap = true;
   }
 
-  // Replace any previous instance, e.g. in watch mode
   QUnit = globalThis.QUnit = requireQUnit();
 
   if (QUnit.config.seed) {
@@ -163,44 +159,52 @@ async function run (args, options) {
   QUnit.start();
 }
 
-run.restart = function restart (args, options) {
-  clearTimeout(restartDebounceTimer);
+// Unlike require.cache, Node's ESM cache cannot be cleared. Reloading just
+// the test URL would still reuse imported dependencies, so give each run
+// its own process. Wait for its cleanup hooks to finish before starting over.
+run.watch = function watch (args, options) {
+  const { fork } = require('child_process');
+  let child;
+  let stopping = false;
 
-  restartDebounceTimer = setTimeout(() => {
-    changedPendingPurge.forEach(file => delete require.cache[path.resolve(file)]);
-    changedPendingPurge.length = 0;
+  function start () {
+    let restart = false;
+    child = fork(__filename, process.argv.slice(1));
+    child.on('message', message => {
+      if (message?.qunitWatchRestart) {
+        restart = true;
+      } else if (process.send) {
+        process.send(message);
+      }
+    });
+    child.on('exit', code => {
+      child = null;
+      process.exitCode = code ?? 1;
+      if (restart && !stopping) {
+        start();
+      }
+    });
+    child.send({ args, options });
+  }
 
-    if (QUnit.config.queue.length) {
-      console.log('Finishing current test and restarting...');
-    } else {
-      console.log('Restarting...');
-    }
-
-    abort(() => run(args, options));
-  }, DEBOUNCE_RESTART_LENGTH);
-};
-
-function abort (callback) {
-  function clearQUnit () {
-    process.off('unhandledRejection', onUnhandledRejection);
-    process.off('uncaughtException', onUncaughtException);
-    process.off('exit', onExit);
-    running = false;
-
-    delete globalThis.QUnit;
-    QUnit = null;
-    if (callback) {
-      callback();
+  function stop () {
+    if (!stopping) {
+      stopping = true;
+      child?.send('stop');
     }
   }
 
-  QUnit.config._pq.abort();
-  QUnit.on('runEnd', clearQUnit);
-}
+  process.on('SIGTERM', stop);
+  process.on('SIGINT', stop);
+  start();
+};
 
-run.watch = function watch (args, options) {
+function watchOnce (args, options) {
   const watch = require('node-watch');
   const baseDir = process.cwd();
+
+  let restartTimer;
+  let stopping = false;
 
   requireQUnit();
   options.requires.forEach(requireFromCWD);
@@ -221,7 +225,7 @@ run.watch = function watch (args, options) {
     persistent: true,
     recursive: true,
 
-    // Bare minimum delay, we have another debounce in restart().
+    // Bare minimum delay, we have another debounce before restarting.
     delay: DEBOUNCE_WATCH_LENGTH,
     filter: (fullpath, skip) => {
       if (/\/node_modules\//.test(fullpath)
@@ -233,25 +237,55 @@ run.watch = function watch (args, options) {
     }
   }, (event, fullpath) => {
     console.log(`File ${event}: ${path.relative(baseDir, fullpath)}`);
-    changedPendingPurge.push(fullpath);
-    run.restart(args, options);
+    clearTimeout(restartTimer);
+    restartTimer = setTimeout(() => {
+      console.log(QUnit.config.queue.length
+        ? 'Finishing current test and restarting...'
+        : 'Restarting...');
+      stop(true);
+    }, DEBOUNCE_RESTART_LENGTH);
   });
 
-  watcher.on('ready', () => {
-    run(args, options);
-  });
+  watcher.on('ready', () => run(args, options));
 
-  function stop () {
-    console.log('Stopping QUnit...');
-
+  function stop (restart) {
+    if (stopping) {
+      return;
+    }
+    stopping = true;
+    clearTimeout(restartTimer);
     watcher.close();
-    abort(() => {
-      process.exit();
-    });
+
+    function finish () {
+      if (restart) {
+        process.send({ qunitWatchRestart: true }, () => process.exit());
+      } else {
+        process.exit();
+      }
+    }
+
+    if (running) {
+      QUnit.config._pq.abort();
+      QUnit.on('runEnd', () => setImmediate(finish));
+    } else {
+      finish();
+    }
   }
 
-  process.on('SIGTERM', stop);
-  process.on('SIGINT', stop);
-};
+  process.once('message', () => {
+    console.log('Stopping QUnit...');
+    stop(false);
+  });
+}
+
+if (require.main === module) {
+  // Preserve the command line seen by tests and --require hooks.
+  process.argv.splice(1, 1);
+  process.on('disconnect', () => process.exit());
+  // The parent handles terminal signals for the whole group.
+  process.on('SIGINT', () => {});
+  process.on('SIGTERM', () => {});
+  process.once('message', ({ args, options }) => watchOnce(args, options));
+}
 
 module.exports = run;
