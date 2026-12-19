@@ -109,6 +109,42 @@ ok 1 bar
 Stopping QUnit...`);
   });
 
+  QUnit.test('reload ESM tests and their dependencies', async assert => {
+    fixturify.writeSync(fixturePath, {
+      'package.json': '{"type":"module"}',
+      'value.js': "export default 'one';",
+      tests: {
+        'setup.cjs': `
+          QUnit.test('commonjs', assert => assert.true(true));
+          QUnit.on('runEnd', () => process.send('runEnd'));`,
+        'foo.js': `
+          import value from '../value.js';
+          QUnit.test('foo', assert => {
+            process.send(value);
+            assert.true(true);
+          });`
+      }
+    });
+
+    const result = await executeIpc(['qunit', '--watch', 'watching/tests'], execution => {
+      let runs = 0;
+      execution.on('message', data => {
+        assert.step(data);
+        if (data === 'runEnd') {
+          if (++runs === 1) {
+            fixturify.writeSync(fixturePath, { 'value.js': "export default 'two';" });
+          } else {
+            process.kill(execution.pid);
+          }
+        }
+      });
+    });
+
+    assert.verifySteps(['one', 'runEnd', 'two', 'runEnd']);
+    assert.equal(result.code, 0);
+    assert.equal(result.stderr, '');
+  });
+
   QUnit.test('add file once [js]', async assert => {
     fixturify.writeSync(fixturePath, {
       'foo.js': "QUnit.test('foo', function(assert) { assert.true(true); });"
