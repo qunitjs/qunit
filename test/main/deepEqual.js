@@ -217,6 +217,17 @@ QUnit.test('Object prototype constructor is null', function (assert) {
   assert.true(QUnit.equiv(b, a));
 });
 
+QUnit.test('Sparse arrays', function (assert) {
+  var sparse = [];
+  sparse[1] = 1;
+  var dense = [undefined, 1];
+
+  assert.deepEqual(sparse, sparse.slice(), 'matching holes');
+  assert.notDeepEqual(sparse, dense, 'missing index');
+  assert.notDeepEqual(dense, sparse, 'extra index');
+  assert.notPropEqual(sparse, dense, 'missing own property');
+});
+
 QUnit.test('Arrays basics', function (assert) {
   assert.equal(QUnit.equiv([], []), true);
 
