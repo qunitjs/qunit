@@ -220,9 +220,12 @@ Stopping QUnit...`);
         execution.once('message', () => {
           fixturify.writeSync(fixturePath, {
             'x.cjs': '-',
+            'x.cts': '-',
             'x.js': '-',
             'x.json': '-',
             'x.mjs': '-',
+            'x.mts': '-',
+            'x.ts': '-',
             'x.txt': '-',
 
             node_modules: {
@@ -257,9 +260,12 @@ ok 1 foo
 # todo 0
 # fail 0
 File update: watching/x.cjs
+File update: watching/x.cts
 File update: watching/x.js
 File update: watching/x.json
 File update: watching/x.mjs
+File update: watching/x.mts
+File update: watching/x.ts
 File update: watching/tests/foo.js
 File update: watching/tests/setup.js
 Restarting...
@@ -273,12 +279,12 @@ ok 1 foo2
 Stopping QUnit...`);
   });
 
-  // Skip in coverage mode since NYC adds non-default extensions
-  QUnit.test.if('add file once [TypeScript]', !process.env.NYC_PROCESS_ID, async assert => {
+  QUnit.test('add file once [register custom extension]', async assert => {
     fixturify.writeSync(fixturePath, {
 
       // Simulate what ts-node/register does
-      'register.js': "require.extensions['.ts'] = function() {};",
+      'register.js': "require.extensions['.qqq'] = function() {};",
+
       tests: {
         'setup.js': "QUnit.on('runEnd', function() { process.send('runEnd'); });",
         'foo.js': "QUnit.test('foo', function(assert) { assert.true(true); });"
@@ -292,7 +298,7 @@ Stopping QUnit...`);
         execution.once('message', () => {
           fixturify.writeSync(fixturePath, {
             'x.js': '-',
-            'x.ts': '-',
+            'x.qqq': '-',
             tests: {
               'foo.js': "QUnit.test('foo2', function(assert) { assert.true(true); });",
               'setup.js': "QUnit.on('runEnd', function() { process.send('runEnd2'); });"
@@ -309,7 +315,7 @@ Stopping QUnit...`);
     assert.equal(result.code, 0);
     assert.equal(result.stderr, '');
     // NOTE: On Node 22 (macOS), the "File update" entries are sometimes in a different order
-    // This doesn't matter functionally, but to avoid flaky CI, we test on Node 24 instead.
+    // This doesn't matter functionally, but to avoid flaky CI, we test macOS on Node 24.
     assert.equal(result.stdout, `TAP version 13
 ok 1 foo
 1..1
@@ -318,7 +324,7 @@ ok 1 foo
 # todo 0
 # fail 0
 File update: watching/x.js
-File update: watching/x.ts
+File update: watching/x.qqq
 File update: watching/tests/foo.js
 File update: watching/tests/setup.js
 Restarting...

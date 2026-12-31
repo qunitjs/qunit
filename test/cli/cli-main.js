@@ -118,6 +118,27 @@ Bail out! Error: No tests matched the filter "no matches".
 # exit code: 1`);
   });
 
+  // https://github.com/qunitjs/qunit/issues/1837
+  // Node.js 22.0.0 has node_module_version=127
+  // https://nodejs.org/en/download/releases/
+  //
+  // nyc does not yet support type stripping
+  const nodeVint = process.config.variables.node_module_version;
+  QUnit.test.if('type-strip', nodeVint >= 127 && !process.env.NYC_PROCESS_ID, async assert => {
+    const command = ['qunit', 'type-strip.cts', 'type-strip.mts', 'type-strip.ts'];
+    const execution = await execute(command);
+
+    assert.equal(execution.snapshot, `TAP version 13
+ok 1 Extension CTS > foo
+ok 2 Extension MTS > foo
+ok 3 Extension TS > foo
+1..3
+# pass 3
+# skip 0
+# todo 0
+# fail 0`);
+  });
+
   QUnit.test('--seed=true generates new random seed', async assert => {
     const command = ['qunit', '--seed', 'true', 'basic-one.js', 'test/first.js', 'test/nested/'];
     const execution = await execute(command);

@@ -213,8 +213,14 @@ run.watch = function watch (args, options) {
   //
   // Include ".cjs" and ".mjs", which Node.js doesn't expose via require.extensions by default.
   //
+  // Include ".ts", ".mts", ".cts" which Node.js 22 supports by default (type stripping) without
+  // advertising it in require.extensions. https://github.com/qunitjs/qunit/issues/1837
+  // QUnit supports Node 18 and Node 20 which does not support these. We include them anyway
+  // because it is harmless to watch additional files (plus it is unlikely that a project not
+  // using TypeScript will have these files, and it keeps the code simple).
+  //
   // eslint-disable-next-line n/no-deprecated-api
-  const includeExts = Object.keys(require.extensions).concat(['.cjs', '.mjs']);
+  const includeExts = Object.keys(require.extensions).concat(['.cjs', '.mjs', '.ts', '.mts', '.cts']);
   const ignoreDirs = ['.git', 'node_modules'];
 
   const watcher = watch(baseDir, {
