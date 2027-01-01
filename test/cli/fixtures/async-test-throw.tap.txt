@@ -25,10 +25,18 @@ not ok 3 test with bad thenable
     Error: boo
         at /qunit/test/cli/fixtures/async-test-throw.js:16:13
   ...
-1..3
+not ok 4 test with unreadable `then` result
+  ---
+  message: "Result promise absorption failed during \"test with unreadable `then` result\": boo"
+  severity: failed
+  stack: |
+    Error: boo
+        at /qunit/test/cli/fixtures/async-test-throw.js:25:13
+  ...
+1..4
 # pass 0
 # skip 0
 # todo 0
-# fail 3
+# fail 4
 
 # exit code: 1

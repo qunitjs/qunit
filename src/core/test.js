@@ -736,14 +736,26 @@ Test.prototype = {
   resolvePromise: function (promise, phase) {
     if (promise !== undefined && promise !== null) {
       const test = this;
-      if (typeof promise.then === 'function') {
+      let messagePrefix = 'Promise rejected ';
+      let then;
+      if (config.notrycatch) {
+        then = promise.then;
+      } else {
+        try {
+          then = promise.then;
+        } catch (error) {
+          messagePrefix = 'Result promise absorption failed ';
+          then = function () { throw error; };
+        }
+      }
+      if (typeof then === 'function') {
         const resume = test.internalStop();
         const resolve = function () { resume(); };
         if (config.notrycatch) {
-          promise.then(resolve);
+          then.call(promise, resolve);
         } else {
           const reject = function (error) {
-            const message = 'Promise rejected '
+            const message = messagePrefix
               + (!phase ? 'during' : phase.replace(/Each$/, ''))
               + ' "' + test.testName + '": '
               + ((error && error.message) || error);
@@ -765,7 +777,10 @@ Test.prototype = {
           // We must catch this to avoid breaking the ProcessingQueue.
           // Promise.resolve() normalizes and catches even these internal errors and
           // sends them to reject.
-          Promise.resolve(promise).then(resolve, reject);
+          const boundThen = function (resolve, reject) {
+            then.call(promise, resolve, reject);
+          };
+          Promise.resolve({ then: boundThen }).then(resolve, reject);
         }
       }
     }
