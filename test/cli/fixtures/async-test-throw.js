@@ -17,3 +17,12 @@ QUnit.test('test with bad thenable', function (assert) {
     }
   };
 });
+
+QUnit.test('test with unreadable `then` result', function (assert) {
+  assert.true(true);
+  return Object.defineProperty({}, 'then', {
+    get: function then () {
+      throw new Error('boo');
+    }
+  });
+});
