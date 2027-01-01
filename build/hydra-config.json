@@ -5,7 +5,10 @@
     "2024-07: element.io and gitter.im chat rooms render fine but oddly use HTTP 404",
     "2025-01: github.com responds HTTP 429 Too Many Requests for the bulk of trivial links. We can probably keep a few other GitHub links.",
     "2025-10: github.com now responds HTTP 429 Too Many Requests even when only a handful.",
-    ""
+    "2026-12: stackoverflow.com serves HTTP 403 with a Cloudflare challenge.",
+    "2026-12: core.trac.wordpress.org serves HTTP 403 with a custom anti-crawler JavaScript wall.",
+
+    "END_OF_LIST"
   ],
   "exclude_scheme_prefixes": [
     "https://twitter.com/",
@@ -15,6 +18,10 @@
     "https://npmjs.com/package/",
     "https://www.npmjs.com/search",
     "https://npmjs.com/search",
-    "https://github.com/"
+    "https://github.com/",
+    "https://stackoverflow.com/",
+    "https://core.trac.wordpress.org/ticket/",
+
+    "https://example.placeholder/END_OF_LIST"
   ]
 }

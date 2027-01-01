@@ -15,7 +15,7 @@ As is our tradition, no significant features are introduced in major releases. T
 * [New theme](#new-theme)
 * [Deprecation warnings](#deprecation-warnings)
 * [Remove QUnit.load](#remove-qunitload)
-* [Remove QUnit.onError and QUnit.onUnhandledRejection](remove-qunitonerror-and-qunitonunhandledrejection)
+* [Remove QUnit.onError and QUnit.onUnhandledRejection](#remove-qunitonerror-and-qunitonunhandledrejection)
 * [Remove support for legacy markup](#remove-support-for-legacy-markup)
 * [Remove support for Node.js 10-16](#remove-support-for-nodejs-10-16)
 * [Remove support for PhantomJS](#remove-support-for-phantomjs)
