@@ -1,3 +1,4 @@
+/* global document */
 function mockStack (error) {
   error.stack = ''
     + '    at Object.<anonymous> (/dev/null/test/unit/data.js:6:5)\n'
@@ -320,6 +321,40 @@ QUnit.module('TapReporter', function (hooks) {
 + '  message: failed\n'
 + '  severity: failed\n'
 + '  actual  : []\n'
++ '  expected: expected\n'
++ '  ...'
+    );
+  });
+
+  QUnit.test.if('output DOM nodes', typeof document !== 'undefined', function (assert) {
+    var element = document.createElement('div');
+    element.id = 'example';
+    element.appendChild(document.createTextNode('child content'));
+
+    var test = makeFailingTestEnd([element]);
+    test.errors[0].expected = element;
+    emitter.emit('testEnd', test);
+
+    assert.strictEqual(last, '  ---\n'
++ '  message: failed\n'
++ '  severity: failed\n'
++ '  actual  : [\n'
++ '    "<div id=\\"example\\"></div>"\n'
++ '  ]\n'
++ '  expected: "<div id=\\"example\\"></div>"\n'
++ '  ...'
+    );
+  });
+
+  QUnit.test('keep plain objects with DOM-like properties', function (assert) {
+    emitter.emit('testEnd', makeFailingTestEnd({ nodeType: 1, nodeName: 'DIV' }));
+    assert.strictEqual(last, '  ---\n'
++ '  message: failed\n'
++ '  severity: failed\n'
++ '  actual  : {\n'
++ '    "nodeType": 1,\n'
++ '    "nodeName": "DIV"\n'
++ '  }\n'
 + '  expected: expected\n'
 + '  ...'
     );

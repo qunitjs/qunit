@@ -1,3 +1,4 @@
+import dump from '../dump.js';
 import { console } from '../globals.js';
 import { annotateStacktrace } from '../stacktrace.js';
 import { errorString } from '../utilities.js';
@@ -145,6 +146,14 @@ function prettyYamlValue (value, indent = 2) {
 function decycledShallowClone (object, ancestors = []) {
   if (ancestors.indexOf(object) !== -1) {
     return '[Circular]';
+  }
+
+  // DOM nodes have no useful enumerable properties. Use the same concise
+  // representation as the HTML reporter, including for nodes inside arrays.
+  // Avoid instanceof Node so this also works for nodes from another window.
+  if (object && typeof object.nodeType === 'number' && typeof object.nodeName === 'string'
+      && typeof object.cloneNode === 'function') {
+    return dump.parse(object);
   }
 
   const type = Object.prototype.toString
