@@ -23,5 +23,5 @@ jobs:
 
       - name: Run hydra-link-checker
         run: |
-          curl -O https://raw.githubusercontent.com/jquery/hydra-link-checker/v2.0.0/hydra.py
+          curl -O https://raw.githubusercontent.com/jquery/hydra-link-checker/v2.0.1-jquery-20261230/hydra.py
           python3 hydra.py "$MY_SITE" --config build/hydra-config.json
