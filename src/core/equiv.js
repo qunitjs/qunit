@@ -1,7 +1,7 @@
 import { StringSet } from './globals.js';
 import { objectType } from './utilities.js';
 
-const BOXABLE_TYPES = new StringSet(['boolean', 'number', 'string']);
+const BOXABLE_TYPES = new StringSet(['boolean', 'nan', 'number', 'string']);
 
 // Memory for previously seen containers (object, array, map, set).
 // Used for recursion detection, and to avoid repeated comparison.
@@ -11,6 +11,12 @@ let memory = [];
 
 function useStrictEquality (a, b) {
   return a === b;
+}
+
+function useReflexiveStrictEquality (a, b) {
+  // NaN is the only value not strictly equal to itself
+  // eslint-disable-next-line no-self-compare
+  return a === b || (a !== a && b !== b);
 }
 
 function useObjectValueEquality (a, b) {
@@ -46,9 +52,7 @@ const objTypeCallbacks = {
   boolean: useObjectValueEquality,
   number (a, b) {
     // Handle NaN and boxed number
-    return a === b
-      || a.valueOf() === b.valueOf()
-      || (isNaN(a.valueOf()) && isNaN(b.valueOf()));
+    return a === b || useReflexiveStrictEquality(a.valueOf(), b.valueOf());
   },
   // Handle boxed string
   string: useObjectValueEquality,
@@ -192,10 +196,7 @@ const entryTypeCallbacks = {
   undefined: useStrictEquality,
   null: useStrictEquality,
   boolean: useStrictEquality,
-  number (a, b) {
-    // Handle NaN
-    return a === b || (isNaN(a) && isNaN(b));
-  },
+  number: useReflexiveStrictEquality,
   string: useStrictEquality,
   symbol: useStrictEquality,
 
@@ -263,8 +264,10 @@ function typeEquiv (a, b) {
   if (aType !== bType) {
     // Support comparing primitive to boxed primitives
     // Try again after possibly unwrapping one
-    return (aType === 'object' && BOXABLE_TYPES.has(objectType(a)) ? a.valueOf() : a)
-      === (bType === 'object' && BOXABLE_TYPES.has(objectType(b)) ? b.valueOf() : b);
+    return useReflexiveStrictEquality(
+      aType === 'object' && BOXABLE_TYPES.has(objectType(a)) ? a.valueOf() : a,
+      bType === 'object' && BOXABLE_TYPES.has(objectType(b)) ? b.valueOf() : b
+    );
   }
 
   return entryTypeCallbacks[aType](a, b);
