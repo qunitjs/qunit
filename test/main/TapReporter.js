@@ -1,3 +1,4 @@
+/* global BigInt */
 function mockStack (error) {
   error.stack = ''
     + '    at Object.<anonymous> (/dev/null/test/unit/data.js:6:5)\n'
@@ -309,6 +310,48 @@ QUnit.module('TapReporter', function (hooks) {
 + '  message: failed\n'
 + '  severity: failed\n'
 + '  actual  : 0\n'
++ '  expected: expected\n'
++ '  ...'
+    );
+  });
+
+  QUnit.test.if('output actual value of a BigInt', typeof BigInt === 'function', function (assert) {
+    // eslint-disable-next-line compat/compat -- Checked above
+    emitter.emit('testEnd', makeFailingTestEnd(BigInt(42)));
+    assert.strictEqual(last, '  ---\n'
++ '  message: failed\n'
++ '  severity: failed\n'
++ '  actual  : 42n\n'
++ '  expected: expected\n'
++ '  ...'
+    );
+  });
+
+  QUnit.test.if('output actual value with a nested BigInt', typeof BigInt === 'function', function (assert) {
+    // eslint-disable-next-line compat/compat -- Checked above
+    emitter.emit('testEnd', makeFailingTestEnd({ id: BigInt(42) }));
+    assert.strictEqual(last, '  ---\n'
++ '  message: failed\n'
++ '  severity: failed\n'
++ '  actual  : {\n'
++ '    "id": "42n"\n'
++ '  }\n'
++ '  expected: expected\n'
++ '  ...'
+    );
+  });
+
+  QUnit.test.if('output actual value of an error with a BigInt property', typeof BigInt === 'function', function (assert) {
+    var error = new Error('example');
+    // eslint-disable-next-line compat/compat -- Checked above
+    error.id = BigInt(42);
+    emitter.emit('testEnd', makeFailingTestEnd(error));
+    assert.strictEqual(last, '  ---\n'
++ '  message: failed\n'
++ '  severity: failed\n'
++ '  actual  : {\n'
++ '    "id": "42n"\n'
++ '  }\n'
 + '  expected: expected\n'
 + '  ...'
     );

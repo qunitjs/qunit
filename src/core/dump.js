@@ -291,6 +291,9 @@ export default (function () {
       boolean: literal,
       symbol: function (sym) {
         return sym.toString();
+      },
+      bigint: function (n) {
+        return n.toString() + 'n';
       }
     },
 

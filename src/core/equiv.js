@@ -198,6 +198,7 @@ const entryTypeCallbacks = {
   },
   string: useStrictEquality,
   symbol: useStrictEquality,
+  bigint: useStrictEquality,
 
   function: useStrictEquality,
   object (a, b) {
