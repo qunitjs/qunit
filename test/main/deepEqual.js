@@ -261,6 +261,15 @@ QUnit.test('Arrays basics', function (assert) {
     'deepest element not an array'
   );
 
+  // https://github.com/qunitjs/qunit/issues/1846
+  /* eslint-disable no-sparse-arrays */
+  assert.true(QUnit.equiv([, 1], [, 1]), 'matching hole via literal');
+  assert.true(QUnit.equiv(Array(1), Array(1)), 'matching hole via new Array');
+  assert.true(QUnit.equiv(Array(1), [,]), 'equivalent sparse via new Array and literal');
+  assert.false(QUnit.equiv([0, , 2], [0, undefined, 2]), 'missing index');
+  assert.false(QUnit.equiv([undefined, 1], [, 1]), 'extra index');
+  /* eslint-enable */
+
   // same multidimensional
   assert.true(QUnit.equiv(
     [1, 2, 3, 4, 5, 6, 7, 8, 9, [

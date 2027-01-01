@@ -76,7 +76,7 @@ const objTypeCallbacks = {
     }
 
     for (let i = 0; i < a.length; i++) {
-      if (!typeEquiv(a[i], b[i])) {
+      if ((i in a) !== (i in b) || !typeEquiv(a[i], b[i])) {
         return false;
       }
     }
