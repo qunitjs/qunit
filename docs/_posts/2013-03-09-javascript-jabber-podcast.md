@@ -12,4 +12,4 @@ JsJabber episode #50 in which I talk about QUnit with Charles, Joe and Jamison.
 
 * [Listen on YouTube](https://www.youtube.com/watch?v=g9ykvSI0gjg)
 * [Listen on Overcast](https://overcast.fm/+ABHmqorVYHk)
-* [Show Notes and Transcript](https://topenddevs.com/podcasts/javascript-jabber/episodes/050-jsj-qunit-with-jorn-zaefferer)
+* [Show Notes and Transcript](https://topenddevs.com/podcasts/javascript-jabber/050-jsj-qunit-with-jorn-zaefferer)
