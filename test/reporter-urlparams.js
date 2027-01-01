@@ -52,19 +52,19 @@ QUnit.module('urlParams module', function () {
   QUnit.test('standard urlConfig', function (assert) {
     assert.strictEqual(QUnit.config.module, 'urlParams module', 'set module');
     assert.strictEqual(QUnit.config.filter, 'urlParams module', 'set filter');
-    assert.strictEqual(QUnit.config.notrycatch, true, 'set notrycatch');
+    assert.true(QUnit.config.notrycatch, 'set notrycatch');
   });
 
   QUnit.test('custom urlConfig', function (assert) {
     // New user-defined urlConfig keys are automatically added to QUnit.config for back-compat.
-    assert.strictEqual(QUnit.config.custom, true, 'set custom boolean');
+    assert.true(QUnit.config.custom, 'set custom boolean');
     assert.deepEqual(QUnit.config.customArray, ['a', 'b'], 'set custom array');
     assert.strictEqual(QUnit.config.customMenu, 'b', 'set custom menu');
     assert.strictEqual(QUnit.config.customMenuUnknown, 'c', 'set custom menu, unknown value');
 
     // User-defined urlConfig keys that conflict with built-in QUnit.config are ignored
     // and accessible through QUnit.urlParams only.
-    assert.strictEqual(QUnit.config.altertitle, true, 'conflicting key preserves default');
+    assert.true(QUnit.config.altertitle, 'conflicting key preserves default');
   });
 
   QUnit.test('unregistered parameters', function (assert) {
@@ -73,7 +73,7 @@ QUnit.module('urlParams module', function () {
     assert.strictEqual(QUnit.config.array, undefined, 'multiple values');
     assert.strictEqual(QUnit.config['escaped name'], undefined, 'escaped name');
 
-    assert.strictEqual(QUnit.config.collapse, true, 'conflicting key preserves default');
+    assert.true(QUnit.config.collapse, 'conflicting key preserves default');
   });
 
   QUnit.test.each('HtmlReporter integration checkbox', {

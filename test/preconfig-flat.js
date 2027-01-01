@@ -7,9 +7,9 @@ QUnit.test('config', function (assert) {
   assert.strictEqual(QUnit.config.seed, 'd84af39036', 'seed');
 
   // readFlatPreconfigBoolean
-  assert.strictEqual(QUnit.config.altertitle, true, 'altertitle "true"');
-  assert.strictEqual(QUnit.config.noglobals, true, 'noglobals "1"');
-  assert.strictEqual(QUnit.config.notrycatch, false, 'notrycatch "false"');
+  assert.true(QUnit.config.altertitle, 'altertitle "true"');
+  assert.true(QUnit.config.noglobals, 'noglobals "1"');
+  assert.false(QUnit.config.notrycatch, 'notrycatch "false"');
 });
 
 window.addEventListener('load', function () {

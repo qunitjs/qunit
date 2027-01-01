@@ -404,7 +404,7 @@ QUnit.test('config [hidepassed]', function (assert) {
   var node = element.querySelector('#qunit-urlconfig-hidepassed');
   // Account for lowercase/case-sensitive node name in XHTML
   assert.strictEqual(node.nodeName.toUpperCase(), 'INPUT');
-  assert.strictEqual(node.checked, true);
+  assert.true(node.checked);
 });
 
 QUnit.test('config [filter]', function (assert) {

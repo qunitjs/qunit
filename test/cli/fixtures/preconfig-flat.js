@@ -5,9 +5,9 @@ QUnit.test('config', function (assert) {
   assert.strictEqual(QUnit.config.testTimeout, 7, 'testTimeout');
 
   // readFlatPreconfigBoolean
-  assert.strictEqual(QUnit.config.altertitle, true, 'altertitle "true"');
-  assert.strictEqual(QUnit.config.noglobals, true, 'noglobals "1"');
-  assert.strictEqual(QUnit.config.notrycatch, false, 'notrycatch "false"');
+  assert.true(QUnit.config.altertitle, 'altertitle "true"');
+  assert.true(QUnit.config.noglobals, 'noglobals "1"');
+  assert.false(QUnit.config.notrycatch, 'notrycatch "false"');
 });
 
 QUnit.test('dummy', function (assert) {

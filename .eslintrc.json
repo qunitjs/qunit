@@ -70,7 +70,6 @@
         "qunit/literal-compare-order": "off",
         "qunit/no-arrow-tests": "off",
         "qunit/no-assert-equal": "off",
-        "qunit/no-assert-equal-boolean": "off",
         "qunit/no-assert-logical-expression": "off",
         "qunit/no-only": "off",
         "qunit/require-expect": "off",

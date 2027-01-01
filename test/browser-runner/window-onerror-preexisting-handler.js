@@ -62,7 +62,7 @@ QUnit.module('window.onerror [with preexisting handler]', function (hooks) {
 
     var result = window.onerror('An error message', 'filename.js', 1);
 
-    assert.strictEqual(result, true, 'Our error handler should have returned true');
+    assert.true(result, 'Our error handler should have returned true');
   });
 
   QUnit.test('window.onerror handler is called on window', function (assert) {
