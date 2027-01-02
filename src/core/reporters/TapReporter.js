@@ -20,7 +20,7 @@ import kleur from 'kleur';
  * - array
  * - object
  *
- * Anything else (including NaN, Infinity, and undefined)
+ * Anything else (including NaN, Infinity, undefined, and BigInt)
  * must be described in strings, for display purposes.
  *
  * Note that quotes are optional in YAML strings if the
@@ -48,6 +48,10 @@ function prettyYamlValue (value, indent = 2) {
     // Paranoia: Don't return directly just in case there's
     // a way to add special characters here.
     value = String(value);
+  }
+
+  if (typeof value === 'bigint') {
+    value = `${value}n`;
   }
 
   if (typeof value === 'number') {
@@ -132,10 +136,17 @@ function prettyYamlValue (value, indent = 2) {
   const prefix = (new Array(indent + 1)).join(' ');
 
   // Handle null, boolean, array, and object
-  return JSON.stringify(decycledShallowClone(value), null, 2)
+  return JSON.stringify(decycledShallowClone(value), replaceBigInt, 2)
     .split('\n')
     .map((line, i) => i === 0 ? line : prefix + line)
     .join('\n');
+}
+
+/**
+ * JSON.stringify throws on BigInt values, so replace them.
+ */
+function replaceBigInt (_key, value) {
+  return typeof value === 'bigint' ? `${value}n` : value;
 }
 
 /**

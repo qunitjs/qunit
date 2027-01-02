@@ -2025,3 +2025,21 @@ QUnit.test.if('Symbols', hasES6Symbol, function (assert) {
   assert.true(QUnit.equiv(a, a), 'Same symbol is equivalent');
   assert.false(QUnit.equiv(a, b), 'Not equivalent to another symbol with the same token');
 });
+
+/* global BigInt */
+
+QUnit.test.if('BigInt', typeof BigInt === 'function', function (assert) {
+  assert.true(QUnit.equiv(BigInt(1), BigInt(1)), 'equal');
+  assert.false(QUnit.equiv(BigInt(1), BigInt(2)), 'different');
+  assert.false(QUnit.equiv(BigInt(1), 1), 'bigint vs. number');
+  assert.false(QUnit.equiv(1, BigInt(1)), 'number vs. bigint');
+
+  assert.true(QUnit.equiv({ id: BigInt(1) }, { id: BigInt(1) }), 'equal in object');
+  assert.false(QUnit.equiv({ id: BigInt(1) }, { id: BigInt(2) }), 'different in object');
+  assert.true(QUnit.equiv([BigInt(1)], [BigInt(1)]), 'equal in array');
+  assert.false(QUnit.equiv([BigInt(1)], [BigInt(2)]), 'different in array');
+
+  assert.notDeepEqual(BigInt(1), BigInt(2), 'notDeepEqual');
+  assert.notPropEqual({ id: BigInt(1) }, { id: BigInt(2) }, 'notPropEqual');
+  assert.notPropContains({ id: BigInt(1) }, { id: BigInt(2) }, 'notPropContains');
+});

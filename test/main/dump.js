@@ -1,4 +1,4 @@
-/* globals document, Symbol */
+/* globals BigInt, document, Symbol */
 
 QUnit.module('dump', {
   beforeEach: function () {
@@ -137,6 +137,12 @@ QUnit.test.if('symbol', typeof Symbol === 'function', function (assert) {
   // eslint-disable-next-line compat/compat -- Checked above
   var sym = Symbol('Example');
   assert.equal(QUnit.dump.parse(sym), 'Symbol(Example)');
+});
+
+QUnit.test.if('bigint', typeof BigInt === 'function', function (assert) {
+  // eslint-disable-next-line compat/compat -- Checked above
+  var n = BigInt(42);
+  assert.equal(QUnit.dump.parse(n), '42n');
 });
 
 QUnit.test('function [named]', function (assert) {
