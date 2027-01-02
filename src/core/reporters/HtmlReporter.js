@@ -125,12 +125,6 @@ export default class HtmlReporter {
     // that would serialize in makeUrl() as "false".
     this.hidepassed = null;
     this.collapseNext = false;
-    this.unfilteredUrl = this.makeUrl({
-      filter: undefined,
-      module: undefined,
-      moduleId: undefined,
-      testId: undefined
-    });
     this.dropdownData = null;
 
     // We must not fallback to creating `<div id="qunit">` ourselves if it
@@ -247,6 +241,7 @@ export default class HtmlReporter {
         }
         this.hiddenTests.length = 0;
       }
+      this.updateLinks();
       window.history.replaceState(null, '', updatedUrl);
     } else {
       window.location = updatedUrl;
@@ -282,6 +277,38 @@ export default class HtmlReporter {
     }
 
     return window.location.pathname + querystring.slice(0, -1);
+  }
+
+  get unfilteredUrl () {
+    return this.makeUrl({
+      filter: undefined,
+      module: undefined,
+      moduleId: undefined,
+      testId: undefined
+    });
+  }
+
+  updateLinks () {
+    const update = (selector, href) => {
+      const links = this.element.querySelectorAll(selector);
+      for (let i = 0; i < links.length; i++) {
+        links[i].href = href;
+      }
+    };
+
+    update('.qunit-run-all', this.unfilteredUrl);
+    update('.qunit-rerun-depth', this.makeUrl({ maxDepth: 0 }));
+
+    const failed = this.elementDisplay.querySelector('.qunit-rerun-failed');
+    if (failed) {
+      failed.href = this.makeUrl({ testId: this.stats.failedTests.slice(0, this.rerunFailedCount) });
+    }
+
+    const links = this.elementTests.querySelectorAll('a[data-qunit-test-id]');
+    for (let i = 0; i < links.length; i++) {
+      const testId = links[i].getAttribute('data-qunit-test-id');
+      links[i].href = this.makeUrl({ testId: testId });
+    }
   }
 
   applyUrlParams () {
@@ -671,7 +698,7 @@ export default class HtmlReporter {
     }
     return '<div id="qunit-filteredTest">Rerunning selected tests: '
       + escapeText(testId.join(', '))
-      + ' <a id="qunit-clearFilter" href="'
+      + ' <a id="qunit-clearFilter" class="qunit-run-all" href="'
       + escapeText(this.unfilteredUrl)
       + '">Run all tests</a></div>';
   }
@@ -681,7 +708,7 @@ export default class HtmlReporter {
     this.element.setAttribute('role', 'main');
     this.element.innerHTML =
       '<div id="qunit-header">'
-        + '<h1><a href="' + escapeText(this.unfilteredUrl) + '">' + escapeText(document.title) + '</a></h1> '
+        + '<h1><a class="qunit-run-all" href="' + escapeText(this.unfilteredUrl) + '">' + escapeText(document.title) + '</a></h1> '
         + '<div id="qunit-userAgent" data-version="' + escapeText(version) + '" data-useragent="' + escapeText(navigator.userAgent) + '">' + escapeText('QUnit ' + version) + '</div>'
       + '</div>'
       + '<div id="qunit-toolbar" role="navigation">'
@@ -713,6 +740,7 @@ export default class HtmlReporter {
     if (testId !== undefined) {
       let rerunTrigger = document.createElement('a');
       rerunTrigger.textContent = 'Rerun';
+      rerunTrigger.setAttribute('data-qunit-test-id', testId);
       rerunTrigger.href = this.makeUrl({ testId: testId });
 
       testBlock.id = 'qunit-test-output-' + testId;
@@ -770,9 +798,11 @@ export default class HtmlReporter {
       return '';
     }
 
+    // Another test can fail before the displayed count is refreshed.
+    this.rerunFailedCount = failedTests.length;
     const href = this.makeUrl({ testId: failedTests });
     return [
-      '<br /><a href="' + escapeText(href) + '">',
+      '<br /><a class="qunit-rerun-failed" href="' + escapeText(href) + '">',
       failedTests.length === 1
         ? 'Rerun 1 failed test'
         : 'Rerun ' + failedTests.length + ' failed tests',
@@ -916,7 +946,7 @@ export default class HtmlReporter {
         message += '<tr class="test-message"><th>Message: </th><td>'
           + 'Diff suppressed because the object is more than ' + this.config.maxDepth
           + ' levels deep.<p>Hint: Use <code>QUnit.config.maxDepth</code> to '
-          + 'set a higher limit, or <a href="'
+          + 'set a higher limit, or <a class="qunit-rerun-depth" href="'
           + escapeText(this.makeUrl({ maxDepth: 0 })) + '">Rerun without a depth limit</a>'
           + '.</p><br/></td></tr>';
       } else {
