@@ -407,6 +407,54 @@ QUnit.test('config [hidepassed]', function (assert) {
   assert.true(node.checked);
 });
 
+var canReplaceState = typeof window !== 'undefined' && window.history && 'replaceState' in window.history;
+
+QUnit.test.if('config [toggle hidepassed updates rerun links]', canReplaceState, function (assert) {
+  var element = document.createElement('div');
+  var testIds = ['00A', '00B', '00C', '00D', '00E'];
+  document.getElementById('qunit-fixture').appendChild(element);
+  new QUnit.reporters.html(this.MockQUnit, {
+    element: element,
+    urlParams: { hidepassed: true, testId: testIds },
+    config: {
+      hidepassed: true,
+      testId: testIds,
+      urlConfig: ['hidepassed']
+    }
+  });
+  this.MockQUnit._do_mixed_run_full();
+
+  function href (selector) {
+    return element.querySelector(selector).getAttribute('href');
+  }
+
+  var checkbox = element.querySelector('#qunit-urlconfig-hidepassed');
+  var path = window.location.pathname;
+  var original = Object.getOwnPropertyDescriptor(window.history, 'replaceState');
+  try {
+    // Keep the test runner's URL and history state intact.
+    window.history.replaceState = function () {};
+    checkbox.click();
+    assert.strictEqual(href('#qunit-header a'), path);
+    assert.strictEqual(href('#qunit-clearFilter'), path);
+    assert.strictEqual(href('#qunit-testresult-display a'), path + '?testId=00C&testId=00D');
+    assert.strictEqual(href('#qunit-test-output-00A > a'), path + '?testId=00A', 'restored test');
+    assert.strictEqual(href('#qunit-test-output-00E > a'), path + '?testId=00E', 'restored skipped test');
+    assert.strictEqual(href('#qunit-test-output-00C > a'), path + '?testId=00C');
+
+    checkbox.click();
+    assert.strictEqual(href('#qunit-header a'), path + '?hidepassed');
+    assert.strictEqual(href('#qunit-testresult-display a'), path + '?hidepassed&testId=00C&testId=00D');
+    assert.strictEqual(href('#qunit-test-output-00C > a'), path + '?hidepassed&testId=00C');
+  } finally {
+    if (original) {
+      Object.defineProperty(window.history, 'replaceState', original);
+    } else {
+      delete window.history.replaceState;
+    }
+  }
+});
+
 QUnit.test('config [filter]', function (assert) {
   var element = document.createElement('div');
   new QUnit.reporters.html(this.MockQUnit, {
