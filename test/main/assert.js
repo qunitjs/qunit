@@ -574,6 +574,38 @@ QUnit.test('throws', function (assert) {
     'throws errors when provided an array'
   );
 
+  // https://github.com/qunitjs/qunit/issues/1851
+  function sameValue (a, b) {
+    return a === b || (typeof a === 'number' && typeof b === 'number' && isNaN(a) && isNaN(b));
+  }
+  var falsyValues = [0, false, '', null, undefined, NaN];
+  var i, value, calls;
+  for (i = 0; i < falsyValues.length; i++) {
+    value = falsyValues[i];
+    calls = 0;
+    assert.throws(
+      function () {
+        throw value;
+      },
+      'throws passes when a falsey value (' + String(value) + ') is thrown'
+    );
+    assert.throws(
+      function () {
+        throw value;
+      },
+      function (error) {
+        calls++;
+        return sameValue(error, value);
+      },
+      'throws validates a falsey thrown value (' + String(value) + ')'
+    );
+    assert.strictEqual(
+      calls,
+      1,
+      'validator called once for falsey thrown value (' + String(value) + ')'
+    );
+  }
+
   // return value tests
   var returnValue = assert.throws(
     function () {

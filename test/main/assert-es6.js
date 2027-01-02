@@ -1,3 +1,5 @@
+/* global BigInt */
+
 QUnit.module('assert [es6]', function () {
   function CustomError (message) {
     this.message = message;
@@ -35,6 +37,19 @@ QUnit.module('assert [es6]', function () {
         throw new CustomError('foo');
       },
       CustomError
+    );
+  });
+
+  // https://github.com/qunitjs/qunit/issues/1851
+  QUnit.test.if('throws [falsey BigInt]', typeof BigInt === 'function', function (assert) {
+    const zero = BigInt(0);
+    assert.throws(
+      function () {
+        throw zero;
+      },
+      function (error) {
+        return error === zero;
+      }
     );
   });
 
