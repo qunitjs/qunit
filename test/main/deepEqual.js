@@ -84,6 +84,9 @@ QUnit.test('Primitive types and constants', function (assert) {
   assert.true(QUnit.equiv(1, new SafeNumber(1)), 'number 1 primitive vs. object');
   assert.true(QUnit.equiv(new SafeNumber(1), 1), 'number 1 object vs. primitive');
   assert.true(QUnit.equiv(new SafeNumber(1), new SafeNumber(1)), 'number 1 objects');
+  assert.true(QUnit.equiv(NaN, new SafeNumber(NaN)), 'number NaN primitive vs. object');
+  assert.true(QUnit.equiv(new SafeNumber(NaN), NaN), 'number NaN object vs. primitive');
+  assert.true(QUnit.equiv(new SafeNumber(NaN), new SafeNumber(NaN)), 'number NaN objects');
   assert.false(QUnit.equiv(0, new SafeNumber(1)), 'differing number primitive vs. object');
   assert.false(QUnit.equiv(new SafeNumber(0), 1), 'differing number object vs. primitive');
 
