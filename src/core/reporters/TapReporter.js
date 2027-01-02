@@ -143,10 +143,10 @@ function prettyYamlValue (value, indent = 2) {
 }
 
 /**
- * JSON.stringify throws on BigInt values, including boxed ones.
+ * JSON.stringify throws on BigInt values, so replace them.
  */
 function replaceBigInt (_key, value) {
-  return Object.prototype.toString.call(value) === '[object BigInt]' ? `${value}n` : value;
+  return typeof value === 'bigint' ? `${value}n` : value;
 }
 
 /**
