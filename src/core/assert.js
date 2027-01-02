@@ -286,17 +286,19 @@ class Assert {
     }
 
     let actual;
+    let threw = false;
     let result = false;
 
     currentTest.ignoreGlobalErrors = true;
     try {
       block.call(currentTest.testEnvironment);
     } catch (e) {
+      threw = true;
       actual = e;
     }
     currentTest.ignoreGlobalErrors = false;
 
-    if (actual) {
+    if (threw) {
       [result, expected, message] = validateException(actual, expected, message);
     }
 
@@ -304,7 +306,7 @@ class Assert {
       result,
 
       // undefined if it didn't throw
-      actual: actual && errorString(actual),
+      actual: threw ? errorString(actual) : undefined,
       expected,
       message
     });
