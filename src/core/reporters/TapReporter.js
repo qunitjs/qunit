@@ -1,3 +1,4 @@
+import { todoPassedMessage } from './messages.js';
 import { console } from '../globals.js';
 import { annotateStacktrace } from '../stacktrace.js';
 import { errorString } from '../utilities.js';
@@ -247,7 +248,12 @@ export default class TapReporter {
       this.log(
         `not ok ${this.testCount} ${kleur.red(test.fullName.join(' > '))}`
       );
-      test.errors.forEach((error) => this.logAssertion(error));
+      // A passing todo is the only failed test with no failed assertions.
+      if (test.errors.length === 0) {
+        this.logAssertion({ message: todoPassedMessage });
+      } else {
+        test.errors.forEach((error) => this.logAssertion(error));
+      }
     }
   }
 
